@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KEMBANG — Kelas Edukasi Mandiri bagi Orang Tua Muda Berbasis Digital</title>
+  
+  <!-- Google Fonts & Tailwind CSS CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F0FBF6',
+              100: '#D7F5E5',
+              200: '#B2EAD0',
+              500: '#10B981', // Soft emerald green
+              600: '#059669',
+              700: '#047857',
+              dark: '#064E3B',
+            },
+            coral: {
+              500: '#FF6B6B',
+              100: '#FFEAEA',
+            },
+            warmBg: '#FBFBFA',
+            charcoal: '#1F2937',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F3F4F6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    /* Phone frame simulation on desktop */
+    .app-container {
+      max-width: 430px;
+      min-height: 844px;
+      margin: 0 auto;
+      background: #FBFBFA;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .app-container {
+        border-radius: 40px;
+        margin: 20px auto;
+        height: 870px;
+        border: 8px solid #111827;
+      }
+    }
+
+    /* Custom scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Active Tab Glow */
+    .active-nav {
+      color: #10B981 !important;
+      font-weight: 700;
+    }
+
+    /* Smooth Transitions */
+    .screen-fade {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="sm:py-6 sm:px-4 flex flex-col items-center justify-center min-h-screen bg-slate-900">
+
+  <!-- Desktop Presentation Outer Header -->
+  <header class="text-center mb-4 hidden sm:block text-white">
+    <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 rounded-full text-xs font-semibold mb-2 border border-emerald-500/30">
+      <i data-lucide="award" class="w-4 h-4"></i> Prototype Kompetisi Inovasi Nasional
+    </div>
+    <h1 class="text-2xl font-bold">KEMBANG Digital Platform</h1>
+    <p class="text-xs text-slate-400 mt-1">Ekosistem Pembelajaran: <span class="text-emerald-400 font-semibold">LEARN → APPLY → CONNECT</span></p>
+  </header>
+
+  <!-- APP CONTAINER / SIMULATOR -->
+  <div class="app-container w-full relative">
+
+    <!-- Top Toast Notification (Global) -->
+    <div id="toast" class="hidden absolute top-4 left-4 right-4 z-50 bg-slate-800 text-white text-xs px-4 py-3 rounded-xl shadow-xl flex items-center justify-between border border-slate-700 animate-bounce">
+      <span id="toast-message">Notifikasi</span>
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    </div>
+
+    <!-- Quick Demo Bar for Competition Jury -->
+    <div class="bg-amber-500 text-slate-950 px-3 py-1.5 text-[11px] font-bold flex items-center justify-between shadow-md z-40">
+      <span class="flex items-center gap-1"><i data-lucide="play-circle" class="w-3.5 h-3.5"></i> DEMO MODE JURI</span>
+      <div class="flex gap-1.5">
+        <button onclick="triggerDemoFlow()" class="bg-slate-950 text-white px-2 py-0.5 rounded text-[10px] hover:bg-slate-800 transition">Simulasi Quick Flow</button>
+        <button onclick="openImplementationModal()" class="bg-amber-700 text-white px-2 py-0.5 rounded text-[10px] hover:bg-amber-800 transition">Model Dampak</button>
+      </div>
+    </div>
+
+    <!-- MAIN DYNAMIC CONTENT AREA -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar relative pb-20">
+      <!-- Screens rendered dynamically via JS -->
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION (Hidden on Splash/Onboarding/Assessment) -->
+    <nav id="bottom-nav" class="hidden absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 py-2.5 px-3 flex justify-around items-center z-30 shadow-lg">
+      <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 text-slate-400 text-[10px] transition">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>Home</span>
+      </button>
+      <button onclick="navigateTo('learn')" id="nav-learn" class="flex flex-col items-center gap-1 text-slate-400 text-[10px] transition">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+        <span>Learn</span>
+      </button>
+      <button onclick="navigateTo('apply')" id="nav-apply" class="flex flex-col items-center gap-1 text-slate-400 text-[10px] transition relative">
+        <span class="absolute -top-1 -right-1 flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <i data-lucide="check-square" class="w-5 h-5"></i>
+        <span>Apply</span>
+      </button>
+      <button onclick="navigateTo('connect')" id="nav-connect" class="flex flex-col items-center gap-1 text-slate-400 text-[10px] transition">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span>Connect</span>
+      </button>
+      <button onclick="navigateTo('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-slate-400 text-[10px] transition">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- IMPLEMENTATION & IMPACT MODAL -->
+  <div id="impl-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 max-h-[85vh] overflow-y-auto relative shadow-2xl border border-slate-100">
+      <button onclick="closeImplementationModal()" class="absolute top-4 right-4 bg-slate-100 p-2 rounded-full text-slate-500 hover:bg-slate-200">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex items-center gap-2 text-emerald-600 font-bold text-xs uppercase tracking-wider mb-2">
+        <i data-lucide="layers" class="w-4 h-4"></i> Strategic Model
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-800 mb-4">Inovasi Ekosistem & Strategi Implementasi</h3>
+
+      <div class="space-y-4 text-xs text-slate-600">
+        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100">
+          <h4 class="font-bold text-emerald-900 text-sm mb-1">Novelty: Learn → Apply → Connect</h4>
+          <p>KEMBANG mengubah *passive reading* menjadi *behavioral practice*. Pengetahuan tidak berhenti di modul, tetapi langsung ditranslasikan menjadi <b>Action Card 10 menit</b> dan didukung oleh <b>Ekosistem Pendamping</b>.</p>
+        </div>
+
+        <div class="border-l-2 border-emerald-500 pl-3 space-y-2 py-1">
+          <p class="font-bold text-slate-800">Tahapan Implementasi Nasional:</p>
+          <div class="bg-slate-50 p-2 rounded-xl"><b>1. Co-Design:</b> Kolaborasi dengan BKKBN, Tenaga Kesehatan, & Psikolog Perkembangan.</div>
+          <div class="bg-slate-50 p-2 rounded-xl"><b>2. Pilot Project:</b> Uji coba pada wilayah prioritas penanganan pernikahan usia muda.</div>
+          <div class="bg-slate-50 p-2 rounded-xl"><b>3. Collaboration:</b> Integrasi dengan Kader Posyandu & Puskesmas sebagai *offline-to-online connector*.</div>
+          <div class="bg-slate-50 p-2 rounded-xl"><b>4. Evaluation:</b> Pengukuran tingkat *Parenting Self-Efficacy* & kepatuhan stimulasi anak.</div>
+        </div>
+
+        <div class="bg-slate-900 text-white p-4 rounded-2xl">
+          <p class="font-semibold text-emerald-400 mb-1">Impact Framework:</p>
+          <p class="text-[11px] leading-relaxed text-slate-300">Pengetahuan Orang Tua ↑ → Praktik Pengasuhan Responsif ↑ → Lingkungan Rumah Kondusif ↑ → Tumbuh Kembang & Kesiapan Belajar Anak Optimal.</p>
+        </div>
+      </div>
+
+      <button onclick="closeImplementationModal()" class="w-full mt-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs transition shadow-md">
+        Paham & Kembali ke Demo
+      </button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --- APP STATE MANAGEMENT (Persisted via localStorage) ---
+    const defaultState = {
+      user: {
+        name: 'Rani',
+        age: '<20',
+        childAge: '2–5 tahun',
+        interests: ['Pengasuhan responsif', 'Mengelola emosi'],
+        challenge: 'Mengatur waktu',
+        streak: 6,
+        moodToday: '🙂'
+      },
+      progress: {
+        completedModules: [1, 2],
+        completedActions: [1],
+        totalModules: 24,
+        points: 240,
+        reflections: [
+          { date: 'Kemarin', action: '10 Menit Mendengarkan Anak', mood: '😊', note: 'Anak merasa diperhatikan, lebih tenang saat sore hari.' }
+        ]
+      },
+      currentScreen: 'splash',
+      assessmentStep: 1,
+      selectedTopicFilter: 'Semua',
+      activeModule: null,
+      activeAction: null,
+      chatMessages: [
+        { sender: 'expert', text: 'Halo Rani 👋 Ada yang bisa dibantu terkait pola pengasuhan si kecil hari ini?' }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('kembang_state')) || defaultState;
+
+    function saveState() {
+      localStorage.setItem('kembang_state', JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    // --- NAVIGATION ENGINE ---
+    function navigateTo(screenId, params = {}) {
+      state.currentScreen = screenId;
+      if (params.moduleId) state.activeModule = params.moduleId;
+      if (params.actionId) state.activeAction = params.actionId;
+      saveState();
+
+      const main = document.getElementById('main-content');
+      const bottomNav = document.getElementById('bottom-nav');
+
+      // Screens without bottom navigation
+      const noNavScreens = ['splash', 'onboarding', 'assessment', 'personalized', 'material-detail', 'action-detail', 'quiz'];
+      if (noNavScreens.includes(screenId)) {
+        bottomNav.classList.add('hidden');
+      } else {
+        bottomNav.classList.remove('hidden');
+        updateActiveNavTab(screenId);
+      }
+
+      main.innerHTML = renderScreen(screenId);
+      main.className = 'flex-1 overflow-y-auto no-scrollbar relative pb-20 screen-fade';
+      lucide.createIcons();
+    }
+
+    function updateActiveNavTab(screenId) {
+      const tabs = ['dashboard', 'learn', 'apply', 'connect', 'profile'];
+      tabs.forEach(tab => {
+        const el = document.getElementById(`nav-${tab}`);
+        if (el) {
+          if (tab === screenId) {
+            el.classList.add('text-emerald-600', 'font-bold');
+            el.classList.remove('text-slate-400');
+          } else {
+            el.classList.remove('text-emerald-600', 'font-bold');
+            el.classList.add('text-slate-400');
+          }
+        }
+      });
+    }
+
+    // --- SCREEN RENDERERS ---
+    function renderScreen(screenId) {
+      switch (screenId) {
+        case 'splash': return renderSplash();
+        case 'onboarding': return renderOnboarding();
+        case 'assessment': return renderAssessment();
+        case 'personalized': return renderPersonalized();
+        case 'dashboard': return renderDashboard();
+        case 'learn': return renderLearn();
+        case 'material-detail': return renderMaterialDetail();
+        case 'quiz': return renderQuiz();
+        case 'apply': return renderApply();
+        case 'action-detail': return renderActionDetail();
+        case 'progress': return renderProgress();
+        case 'connect': return renderConnect();
+        case 'expert-chat': return renderExpertChat();
+        case 'community': return renderCommunity();
+        case 'services': return renderServices();
+        case 'profile': return renderProfile();
+        default: return renderDashboard();
+      }
+    }
+
+    // --- 1. SPLASH SCREEN ---
+    function renderSplash() {
+      return `
+        <div class="min-h-[800px] h-full flex flex-col justify-between p-6 bg-gradient-to-b from-brand-50 via-white to-emerald-50/30 text-center">
+          <div class="pt-10">
+            <div class="inline-flex p-3 bg-emerald-100 rounded-3xl mb-4 text-emerald-600 shadow-sm">
+              <i data-lucide="sprout" class="w-12 h-12"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">KEMBANG</h1>
+            <p class="text-xs font-bold text-emerald-600 tracking-widest uppercase mt-1">Tumbuh Bersama, Membangun Generasi</p>
+          </div>
+
+          <div class="my-auto py-6">
+            <div class="w-56 h-56 mx-auto bg-emerald-100/60 rounded-full flex items-center justify-center p-4 relative overflow-hidden border-4 border-white shadow-inner">
+              <div class="text-center space-y-2">
+                <i data-lucide="heart-handshake" class="w-20 h-20 mx-auto text-emerald-600"></i>
+                <p class="text-xs font-semibold text-slate-600 px-4">Ekosistem Penguatan Pasca-Pernikahan Dini</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-500 mt-6 max-w-xs mx-auto leading-relaxed">
+              Belajar menjadi orang tua secara mandiri, fleksibel, dan tanpa rasa tertekan.
+            </p>
+          </div>
+
+          <div class="space-y-3 pb-6">
+            <button onclick="navigateTo('onboarding')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-600/20 text-sm transition flex items-center justify-center gap-2">
+              Mulai Perjalanan <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <button onclick="navigateTo('dashboard')" class="w-full bg-white hover:bg-slate-50 text-slate-600 font-semibold py-3.5 rounded-2xl border border-slate-200 text-xs transition">
+              Jelajahi Langsung (Demo)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 2. ONBOARDING ---
+    let currentOnboardingSlide = 0;
+    const onboardingData = [
+      {
+        title: "Belajar Sesuai Kebutuhanmu",
+        desc: "Materi microlearning singkat 5 menit yang disesuaikan secara khusus dengan usia dan kondisi keluargamu.",
+        icon: "book-open-check",
+        color: "bg-blue-50 text-blue-600"
+      },
+      {
+        title: "Ubah Pengetahuan Menjadi Aksi",
+        desc: "Tidak hanya membaca. Setiap pembelajaran disertai Action Card praktis yang bisa langsung dicoba bersama anak.",
+        icon: "target",
+        color: "bg-emerald-50 text-emerald-600"
+      },
+      {
+        title: "Tidak Harus Menghadapi Sendiri",
+        desc: "Terhubung langsung dengan komunitas orang tua muda, konselor pendamping, dan layanan kesehatan terdekat.",
+        icon: "users-round",
+        color: "bg-amber-50 text-amber-600"
+      }
+    ];
+
+    function renderOnboarding() {
+      const slide = onboardingData[currentOnboardingSlide];
+      return `
+        <div class="min-h-[800px] h-full flex flex-col justify-between p-6 bg-white text-center">
+          <div class="flex justify-end pt-2">
+            <button onclick="navigateTo('assessment')" class="text-xs text-slate-400 font-semibold hover:text-slate-600">Lompati</button>
+          </div>
+
+          <div class="my-auto space-y-6">
+            <div class="w-48 h-48 mx-auto ${slide.color} rounded-3xl flex items-center justify-center shadow-sm">
+              <i data-lucide="${slide.icon}" class="w-24 h-24"></i>
+            </div>
+            
+            <div class="space-y-2 px-2">
+              <h2 class="text-2xl font-bold text-slate-800">${slide.title}</h2>
+              <p class="text-xs text-slate-500 leading-relaxed max-w-xs mx-auto">${slide.desc}</p>
+            </div>
+
+            <!-- Dots Indicator -->
+            <div class="flex justify-center gap-2 pt-4">
+              ${onboardingData.map((_, idx) => `
+                <div class="h-2 rounded-full transition-all ${idx === currentOnboardingSlide ? 'w-6 bg-emerald-600' : 'w-2 bg-slate-200'}"></div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="pb-6">
+            ${currentOnboardingSlide < 2 ? `
+              <button onclick="nextOnboarding()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl shadow-lg text-sm transition">
+                Lanjut
+              </button>
+            ` : `
+              <button onclick="navigateTo('assessment')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl shadow-lg text-sm transition">
+                Mulai Asesmen Diri
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function nextOnboarding() {
+      currentOnboardingSlide++;
+      navigateTo('onboarding');
+    }
+
+    // --- 3. INITIAL ASSESSMENT ---
+    function renderAssessment() {
+      const step = state.assessmentStep || 1;
+      return `
+        <div class="min-h-[800px] h-full flex flex-col justify-between p-6 bg-white">
+          <div>
+            <!-- Progress Stepper -->
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2 font-semibold">
+              <span>Asesmen Kebutuhan</span>
+              <span class="text-emerald-600 font-bold">${step} dari 4</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-6">
+              <div class="bg-emerald-500 h-full transition-all duration-300" style="width: ${step * 25}%"></div>
+            </div>
+
+            ${step === 1 ? `
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Berapa usia Anda saat ini?</h2>
+              <p class="text-xs text-slate-500 mb-6">Kami menyesuaikan bahasa & fleksibilitas materi.</p>
+              <div class="space-y-3">
+                ${['<20 tahun', '20–24 tahun', '25–29 tahun', '30+ tahun'].map(opt => `
+                  <button onclick="setAssessmentData('age', '${opt}', 2)" class="w-full text-left p-4 rounded-2xl border ${state.user.age === opt ? 'border-emerald-500 bg-emerald-50/50 font-bold text-emerald-900' : 'border-slate-200 hover:border-slate-300'} text-xs transition flex justify-between items-center">
+                    <span>${opt}</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${step === 2 ? `
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Berapa usia buah hati Anda?</h2>
+              <p class="text-xs text-slate-500 mb-6">Materi stimulasi disesuaikan dengan tahapan usia anak.</p>
+              <div class="space-y-3">
+                ${['0–6 bulan', '6–24 bulan', '2–5 tahun', '5+ tahun'].map(opt => `
+                  <button onclick="setAssessmentData('childAge', '${opt}', 3)" class="w-full text-left p-4 rounded-2xl border ${state.user.childAge === opt ? 'border-emerald-500 bg-emerald-50/50 font-bold text-emerald-900' : 'border-slate-200 hover:border-slate-300'} text-xs transition flex justify-between items-center">
+                    <span>${opt}</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${step === 3 ? `
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Apa yang paling ingin Anda pelajari?</h2>
+              <p class="text-xs text-slate-500 mb-4">Pilih beberapa topik yang paling relevan.</p>
+              <div class="space-y-2 mb-6">
+                ${['Pengasuhan responsif', 'Perkembangan anak', 'Stimulasi & bermain', 'Kesehatan & gizi', 'Mengelola emosi diri'].map(opt => `
+                  <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-xs cursor-pointer">
+                    <input type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+                    <span class="text-slate-700 font-medium">${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <button onclick="state.assessmentStep = 4; navigateTo('assessment');" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-2xl text-xs">
+                Lanjut ke Pertanyaan Terakhir
+              </button>
+            ` : ''}
+
+            ${step === 4 ? `
+              <h2 class="text-xl font-bold text-slate-800 mb-2">Apa tantangan terbesar saat ini?</h2>
+              <p class="text-xs text-slate-500 mb-6">Agar kami bisa memberikan rekomendasi terbaik.</p>
+              <div class="space-y-3">
+                ${['Mengatur waktu antara rumah & belajar', 'Memahami emosi & tangisan anak', 'Mengelola lelah & emosi diri', 'Komunikasi dengan pasangan/keluarga'].map(opt => `
+                  <button onclick="setAssessmentData('challenge', '${opt}', 'done')" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 text-xs transition">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="py-4">
+            ${step > 1 ? `
+              <button onclick="state.assessmentStep--; navigateTo('assessment');" class="text-xs text-slate-400 font-semibold flex items-center justify-center gap-1 mx-auto">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function setAssessmentData(key, val, nextStep) {
+      state.user[key] = val;
+      if (nextStep === 'done') {
+        saveState();
+        navigateTo('personalized');
+      } else {
+        state.assessmentStep = nextStep;
+        navigateTo('assessment');
+      }
+    }
+
+    // --- 4. PERSONALIZED PATHWAY ---
+    function renderPersonalized() {
+      setTimeout(() => {
+        const loading = document.getElementById('loading-pathway');
+        const result = document.getElementById('result-pathway');
+        if (loading && result) {
+          loading.classList.add('hidden');
+          result.classList.remove('hidden');
+        }
+      }, 1200);
+
+      return `
+        <div class="min-h-[800px] h-full p-6 bg-slate-50 flex flex-col justify-between">
+          <!-- Loading State -->
+          <div id="loading-pathway" class="my-auto text-center space-y-4 py-20">
+            <div class="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <h3 class="text-base font-bold text-slate-800">Menyusun Jalur Belajar Personal...</h3>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto">Menganalisis usia anak (${state.user.childAge}) & tantangan (${state.user.challenge})</p>
+          </div>
+
+          <!-- Result State -->
+          <div id="result-pathway" class="hidden space-y-6">
+            <div>
+              <div class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 font-bold text-[10px] rounded-full uppercase tracking-wider mb-2">Rencana Tersusun</div>
+              <h2 class="text-2xl font-extrabold text-slate-800">Halo, ${state.user.name} 👋</h2>
+              <p class="text-xs text-slate-500 mt-1">Berikut kurikulum belajar terpersonalisasi yang kami siapkan khusus untukmu:</p>
+            </div>
+
+            <!-- Pathway Cards -->
+            <div class="space-y-3">
+              <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm relative overflow-hidden">
+                <div class="flex justify-between items-start mb-2">
+                  <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">LEVEL 01</span>
+                  <span class="text-xs font-bold text-emerald-600">80% Selesai</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-800">Memahami & Merespons Anak</h4>
+                <p class="text-[11px] text-slate-500 mb-3">Dasar komunikasi emosional bagi orang tua muda.</p>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-emerald-500 h-full w-[80%]"></div>
+                </div>
+              </div>
+
+              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-start mb-2">
+                  <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">LEVEL 02</span>
+                  <span class="text-xs font-bold text-slate-400">45% Selesai</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-800">Pengasuhan Responsif & Stimulasi</h4>
+                <p class="text-[11px] text-slate-500 mb-3">Aktivitas bermain produktif 10 menit sehari.</p>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-emerald-500 h-full w-[45%]"></div>
+                </div>
+              </div>
+
+              <div class="bg-slate-100 p-4 rounded-2xl border border-slate-200 opacity-60">
+                <div class="flex justify-between items-start mb-2">
+                  <span class="text-[10px] font-bold text-slate-400 bg-slate-200 px-2.5 py-0.5 rounded-full">LEVEL 03</span>
+                  <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+                </div>
+                <h4 class="font-bold text-sm text-slate-700">Kesehatan & Ketahanan Keluarga</h4>
+                <p class="text-[11px] text-slate-500">Akan terbuka setelah Level 2 selesai.</p>
+              </div>
+            </div>
+
+            <!-- Recommendation Today -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-md">
+              <div class="flex items-center gap-2 text-[10px] font-bold text-emerald-200 uppercase mb-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Rekomendasi Hari Ini
+              </div>
+              <h4 class="font-bold text-sm mb-1">Memahami Emosi Anak</h4>
+              <p class="text-xs text-emerald-100 mb-3">Microlearning 5 menit + Action Card praktis.</p>
+              <button onclick="navigateTo('material-detail', {moduleId: 1})" class="bg-white text-emerald-800 text-xs font-bold px-4 py-2 rounded-xl hover:bg-emerald-50 transition w-full">
+                Mulai Belajar Sekarang
+              </button>
+            </div>
+
+            <button onclick="navigateTo('dashboard')" class="w-full bg-slate-800 text-white font-bold py-3.5 rounded-2xl text-xs">
+              Masuk ke Dashboard Utama
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 5. MAIN DASHBOARD ---
+    function renderDashboard() {
+      return `
+        <div class="p-5 space-y-5 bg-warmBg min-h-full">
+          <!-- Header User Profile -->
+          <div class="flex justify-between items-center pt-2">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                <span>Selamat datang,</span>
+                <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full text-[10px]">Pembelajar Aktif</span>
+              </div>
+              <h2 class="text-xl font-extrabold text-slate-800">Halo, ${state.user.name} 👋</h2>
+            </div>
+            <div onclick="navigateTo('profile')" class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shadow-md cursor-pointer">
+              ${state.user.name.charAt(0)}
+            </div>
+          </div>
+
+          <!-- Daily Mood Check-in -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
+            <p class="text-xs font-bold text-slate-700">Bagaimana perasaanmu hari ini?</p>
+            <div class="flex justify-between gap-2 pt-1">
+              ${['😊', '🙂', '😐', '😔', '😣'].map(m => `
+                <button onclick="updateMood('${m}')" class="flex-1 py-2 rounded-xl text-lg hover:bg-slate-100 transition ${state.user.moodToday === m ? 'bg-emerald-100 border border-emerald-300' : 'bg-slate-50'}">
+                  ${m}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Learning Progress Widget -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Progress Pembelajaran</span>
+                <p class="text-sm font-extrabold text-slate-800">${state.progress.completedModules.length} dari ${state.progress.totalModules} Modul Selesai</p>
+              </div>
+              <div class="flex items-center gap-1 text-amber-500 font-bold text-xs bg-amber-50 px-2.5 py-1 rounded-xl">
+                <i data-lucide="flame" class="w-4 h-4 fill-amber-500"></i> ${state.user.streak} Hari
+              </div>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${(state.progress.completedModules.length / state.progress.totalModules) * 100}%"></div>
+            </div>
+          </div>
+
+          <!-- CORE ECOSYSTEM HIGHLIGHT (LEARN -> APPLY -> CONNECT) -->
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="play-circle" class="w-4 h-4 text-emerald-600"></i> Lanjutkan Belajar (LEARN)
+              </h3>
+              <button onclick="navigateTo('learn')" class="text-[11px] font-bold text-emerald-600">Lihat Semua</button>
+            </div>
+
+            <!-- Learn Card -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+              <div class="space-y-1">
+                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">5 menit • Microlearning</span>
+                <h4 class="font-bold text-xs text-slate-800">Memahami Emosi Anak</h4>
+                <p class="text-[11px] text-slate-500">Mengenali sinyal tangisan & regulasi emosi dasar.</p>
+              </div>
+              <button onclick="navigateTo('material-detail', {moduleId: 1})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition shrink-0">
+                Mulai
+              </button>
+            </div>
+          </div>
+
+          <!-- ACTION CARD HIGHLIGHT (APPLY) -->
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i> Aksi Hari Ini (APPLY)
+              </h3>
+              <button onclick="navigateTo('apply')" class="text-[11px] font-bold text-emerald-600">Lihat Action Cards</button>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 rounded-2xl shadow-md space-y-3 relative overflow-hidden">
+              <div class="flex justify-between items-start">
+                <span class="bg-white/20 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-bold">10 Menit Aktivitas</span>
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-200"></i>
+              </div>
+              <div>
+                <h4 class="font-extrabold text-sm">10 Menit Mendengarkan Tanpa Distraksi</h4>
+                <p class="text-[11px] text-emerald-100 mt-0.5">Dampingi anak bermain dan fokus penuh pada ekspresinya.</p>
+              </div>
+              <button onclick="navigateTo('action-detail', {actionId: 1})" class="w-full bg-white text-emerald-900 font-bold text-xs py-2.5 rounded-xl text-center shadow hover:bg-emerald-50 transition">
+                Buka Action Card & Mulai Timer
+              </button>
+            </div>
+          </div>
+
+          <!-- SUPPORT ECOSYSTEM (CONNECT) -->
+          <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3 shadow-md">
+            <div class="flex items-center gap-2 text-xs font-bold text-emerald-400">
+              <i data-lucide="heart-handshake" class="w-4 h-4"></i> Ekosistem Pendampingan (CONNECT)
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Menghadapi kendala pengasuhan? Anda tidak sendirian. Dapatkan arahan konselor atau berdiskusi dengan orang tua lainnya.</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="navigateTo('expert-chat')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold p-2.5 rounded-xl text-center transition">
+                💬 Tanya Konselor
+              </button>
+              <button onclick="navigateTo('community')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold p-2.5 rounded-xl text-center transition">
+                👨‍👩‍👧 Forum Komunitas
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateMood(m) {
+      state.user.moodToday = m;
+      saveState();
+      showToast(`Mood dicatat: ${m}. Terima kasih telah berbagi rasa hari ini.`);
+      navigateTo('dashboard');
+    }
+
+    // --- 6. LEARN SCREEN ---
+    const modulesData = [
+      { id: 1, title: 'Memahami Emosi Anak', category: 'Pengasuhan', duration: '5 min', level: 'Pemula', desc: 'Mengenali penyebab tangisan dan merespons emosi tanpa marah.', completed: true },
+      { id: 2, title: 'Cara Memberikan Respons Positif', category: 'Pengasuhan', duration: '7 min', level: 'Pemula', desc: 'Teknik komunikasi tanpa bentakan untuk memperkuat rasa aman anak.', completed: true },
+      { id: 3, title: 'Stimulasi Bahasa Melalui Bermain', category: 'Stimulasi', duration: '6 min', level: 'Menengah', desc: 'Aktivitas kosakata sederhana saat berkegiatan di rumah.', completed: false },
+      { id: 4, title: 'Kenali Tanda Perkembangan Anak', category: 'Perkembangan', duration: '8 min', level: 'Pemula', desc: 'Milestone penting usia 0–5 tahun yang perlu dipantau.', completed: false },
+      { id: 5, title: 'Pengelolaan Emosi Orang Tua', category: 'Emosi', duration: '5 min', level: 'Pemula', desc: 'Teknik mereda lelah & emosi saat menangani situasi sulit.', completed: false },
+      { id: 6, title: 'Gizi Seimbang Keluarga Muda', category: 'Kesehatan', duration: '6 min', level: 'Pemula', desc: 'Menu nutrisi hemat dan sehat untuk anak dan orang tua.', completed: false },
+    ];
+
+    function renderLearn() {
+      const categories = ['Semua', 'Pengasuhan', 'Stimulasi', 'Perkembangan', 'Emosi', 'Kesehatan'];
+      const filtered = state.selectedTopicFilter === 'Semua' 
+        ? modulesData 
+        : modulesData.filter(m => m.category === state.selectedTopicFilter);
+
+      return `
+        <div class="p-5 space-y-4 bg-warmBg min-h-full">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Pusat Belajar (LEARN)</h2>
+            <p class="text-xs text-slate-500">Microlearning fleksibel & relevan untuk orang tua muda.</p>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3 text-slate-400"></i>
+            <input type="text" placeholder="Cari topik pengasuhan..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+
+          <!-- Horizontal Category Filter -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+            ${categories.map(cat => `
+              <button onclick="setTopicFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${state.selectedTopicFilter === cat ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Module List -->
+          <div class="space-y-3 pt-1">
+            ${filtered.map(mod => `
+              <div onclick="navigateTo('material-detail', {moduleId: ${mod.id}})" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 cursor-pointer hover:border-emerald-400 transition">
+                <div class="flex justify-between items-center text-[10px]">
+                  <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${mod.category}</span>
+                  <span class="text-slate-400">${mod.duration} • ${mod.level}</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-800 flex items-center justify-between">
+                  <span>${mod.title}</span>
+                  ${mod.completed ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>' : ''}
+                </h4>
+                <p class="text-xs text-slate-500 line-clamp-2">${mod.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setTopicFilter(cat) {
+      state.selectedTopicFilter = cat;
+      navigateTo('learn');
+    }
+
+    // --- 7. MATERIAL DETAIL (MICROLEARNING) ---
+    function renderMaterialDetail() {
+      return `
+        <div class="p-5 bg-white min-h-full space-y-5">
+          <button onclick="navigateTo('learn')" class="text-xs text-slate-500 font-bold flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Learn
+          </button>
+
+          <div>
+            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">Modul 01 • Microlearning</span>
+            <h2 class="text-xl font-extrabold text-slate-800 mt-2">Memahami Emosi & Tangisan Anak</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Waktu baca: 3 menit • Didesain tanpa menghakimi</p>
+          </div>
+
+          <!-- Micro Content Section -->
+          <div class="space-y-4 text-xs text-slate-700 leading-relaxed border-t border-slate-100 pt-4">
+            <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100 text-emerald-900">
+              <p class="font-bold mb-1">💡 Ringkasan Penting:</p>
+              <p>Anak usia balita belum memiliki area otak matang untuk mengontrol emosi. Tangisan bukanlah bentuk pembangkangan, melainkan cara utama mereka mengomunikasikan rasa lelah, takut, atau kewalahan.</p>
+            </div>
+
+            <h3 class="font-bold text-sm text-slate-800">3 Langkah Merespons Tangisan Responsif:</h3>
+
+            <div class="space-y-2">
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <span class="font-bold text-emerald-600">1. Alihkan Fokus Diri (Pause):</span>
+                <p class="mt-0.5 text-slate-600">Tarik napas dalam 3 detik sebelum merespons. Ingatlah bahwa emosi anak menyerap dari ketenangan Anda.</p>
+              </div>
+
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <span class="font-bold text-emerald-600">2. Validasi Perasaan (Acknowledge):</span>
+                <p class="mt-0.5 text-slate-600">Gunakan kalimat pendek: <i>"Ibu/Ayah tahu adik sedang sedih/lelah ya?"</i> Jangan langsung menyuruh berhenti menangis.</p>
+              </div>
+
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <span class="font-bold text-emerald-600">3. Hadirkan Kontak Fisik Aman:</span>
+                <p class="mt-0.5 text-slate-600">Turunkan posisi tubuh sejajar mata anak. Berikan pelukan atau sentuhan lembut jika anak bersedia.</p>
+              </div>
+            </div>
+
+            <!-- Case Example Box -->
+            <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+              <p class="font-bold text-amber-900 mb-1">Contoh Situasi Nyata:</p>
+              <p class="text-amber-800">Saat mainan anak rusak dan ia menjerit: Hindari kalimat <i>"Begitu saja menangis!"</i>. Coba gantikan dengan: <i>"Sedih ya mainannya rusak, sini Ibu/Ayah bantu lihat."</i></p>
+            </div>
+          </div>
+
+          <!-- Interactive Mini Quiz Link -->
+          <div class="pt-2">
+            <button onclick="navigateTo('quiz')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-md">
+              Selesaikan Refleksi Singkat (Quiz) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 8. MINI QUIZ ---
+    function renderQuiz() {
+      return `
+        <div class="p-6 bg-white min-h-[800px] flex flex-col justify-between">
+          <div class="space-y-4">
+            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">Pengecekan Pemahaman</span>
+            <h2 class="text-lg font-bold text-slate-800">Manakah respons yang paling mendukung regulasi emosi anak saat menangis?</h2>
+
+            <div class="space-y-3 pt-2">
+              <button onclick="checkQuizAnswer(false, this)" class="w-full text-left p-4 rounded-2xl border border-slate-200 text-xs hover:bg-slate-50 transition">
+                A. Menyuruh anak langsung berhenti menangis agar tidak terbiasa manja.
+              </button>
+
+              <button onclick="checkQuizAnswer(false, this)" class="w-full text-left p-4 rounded-2xl border border-slate-200 text-xs hover:bg-slate-50 transition">
+                B. Membiarkan dan mengabaikan anak di kamar sendirian sampai tenang.
+              </button>
+
+              <button onclick="checkQuizAnswer(true, this)" class="w-full text-left p-4 rounded-2xl border border-slate-200 text-xs hover:bg-slate-50 transition">
+                C. Mengakui emosi anak, hadir dengan tenang, dan membantunya merasa aman.
+              </button>
+            </div>
+
+            <!-- Quiz Feedback Area -->
+            <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-xs space-y-2"></div>
+          </div>
+
+          <div id="quiz-next-btn" class="hidden pb-6">
+            <button onclick="navigateTo('action-detail', {actionId: 1})" class="w-full bg-emerald-600 text-white font-bold py-4 rounded-2xl text-xs shadow-lg flex items-center justify-center gap-2">
+              Lanjut ke Action Card (APPLY) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkQuizAnswer(isCorrect, btnEl) {
+      const fb = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('quiz-next-btn');
+
+      if (isCorrect) {
+        btnEl.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+        fb.className = 'p-4 rounded-2xl text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1';
+        fb.innerHTML = '<b>Tepat sekali! 🎉</b><p>Validasi emosi dan kehadiran tenang orang tua memicu perkembangan saraf kognitif anak secara optimal.</p>';
+        showToast('Jawaban Benar! Modul selesai +50 Poin');
+        if (!state.progress.completedModules.includes(1)) {
+          state.progress.completedModules.push(1);
+          saveState();
+        }
+      } else {
+        btnEl.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+        fb.className = 'p-4 rounded-2xl text-xs bg-rose-50 border border-rose-200 text-rose-900';
+        fb.innerHTML = '<b>Kurang tepat.</b> Mengabaikan atau membentak justru dapat meningkatkan hormon stres (kortisol) pada anak.';
+      }
+      fb.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+    }
+
+    // --- 9. APPLY / ACTION CARDS ---
+    function renderApply() {
+      return `
+        <div class="p-5 space-y-4 bg-warmBg min-h-full">
+          <div>
+            <div class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
+              <i data-lucide="target" class="w-3 h-3"></i> Core Innovation
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-800 mt-1">Action Cards (APPLY)</h2>
+            <p class="text-xs text-slate-500">Ubah materi pembelajaran menjadi praktik nyata 10 menit bersama anak.</p>
+          </div>
+
+          <!-- Action Card Item -->
+          <div class="bg-white p-5 rounded-3xl border border-emerald-200 shadow-md space-y-4 relative overflow-hidden">
+            <div class="flex justify-between items-start">
+              <span class="bg-emerald-100 text-emerald-800 font-bold text-[10px] px-2.5 py-1 rounded-full">Relevan dengan Modul 01</span>
+              <span class="text-xs text-slate-400 font-semibold">⏱ 10 Menit</span>
+            </div>
+
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800">10 Menit Mendengarkan Tanpa Distraksi</h3>
+              <p class="text-xs text-slate-500 mt-1">Dampingi anak bermain sepenuhnya tanpa melihat HP atau melakukan pekerjaan rumah.</p>
+            </div>
+
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 space-y-1">
+              <p class="text-[11px] font-bold text-slate-700">Tujuan Praktik:</p>
+              <p class="text-[11px] text-slate-500">Membangun rasa aman emosional (*attachment*) dan melatih kepekaan orang tua terhadap ekspresi anak.</p>
+            </div>
+
+            <button onclick="navigateTo('action-detail', {actionId: 1})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl text-xs shadow transition">
+              Buka Detail & Jalankan Timer Aktivitas
+            </button>
+          </div>
+
+          <!-- History Refleksi -->
+          <div class="pt-2 space-y-2">
+            <h4 class="font-bold text-xs text-slate-700">Riwayat Refleksi Aksi Anda</h4>
+            ${state.progress.reflections.map(r => `
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-100 text-xs space-y-1">
+                <div class="flex justify-between font-bold text-slate-700">
+                  <span>${r.action}</span>
+                  <span>${r.mood}</span>
+                </div>
+                <p class="text-slate-500 text-[11px]">${r.note}</p>
+                <span class="text-[10px] text-slate-400">${r.date}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 10. ACTION DETAIL & TIMER ---
+    let actionTimerInterval = null;
+    let timerSeconds = 600; // 10 mins
+
+    function renderActionDetail() {
+      return `
+        <div class="p-5 bg-white min-h-full space-y-5">
+          <button onclick="navigateTo('apply')" class="text-xs text-slate-500 font-bold flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Action Cards
+          </button>
+
+          <div>
+            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase">Action Card Praktis</span>
+            <h2 class="text-xl font-extrabold text-slate-800 mt-2">10 Menit Mendengarkan Tanpa Distraksi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Alat dibutuhkan: Tidak ada • Tempat: Ruang santai rumah</p>
+          </div>
+
+          <!-- Checklist Instructions -->
+          <div class="space-y-2 text-xs text-slate-700">
+            <p class="font-bold text-slate-800">Langkah-Langkah Aksi:</p>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5 text-emerald-600 rounded">
+              <span>Matikan/jauhkan HP dan distraksi lain selama 10 menit.</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5 text-emerald-600 rounded">
+              <span>Duduk sejajar dengan posisi anak saat ia bermain.</span>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 text-emerald-600 rounded">
+              <span>Respons celoteh atau gerak-geriknya dengan senyuman dan kata pendukung.</span>
+            </label>
+          </div>
+
+          <!-- Timer Box -->
+          <div class="bg-slate-900 text-white p-6 rounded-3xl text-center space-y-3 shadow-xl">
+            <p class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Simulasi Timer Aktivitas</p>
+            <div id="timer-display" class="text-4xl font-extrabold font-mono tracking-wider">10:00</div>
+            <div class="flex justify-center gap-2 pt-1">
+              <button onclick="startActionTimer()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Mulai Timer</button>
+              <button onclick="resetActionTimer()" class="bg-slate-800 text-slate-300 font-semibold px-3 py-2 rounded-xl text-xs">Reset</button>
+            </div>
+          </div>
+
+          <!-- Reflection Box -->
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <h4 class="font-bold text-xs text-slate-800">Refleksi Pasca Aktivitas:</h4>
+            <p class="text-xs text-slate-500">Bagaimana reaksi anak dan perasaan Anda saat mencoba aksi ini?</p>
+            <div class="flex justify-between gap-2">
+              ${['😊 Sangat Baik', '🙂 Cukup Baik', '😐 Masih Canggung'].map(opt => `
+                <button onclick="selectReflectionMood(this)" class="flex-1 py-2 px-1 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 transition">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+            <textarea id="reflection-note" placeholder="Tuliskan catatan singkat (misal: anak tersenyum senang saat didampingi)..." class="w-full p-3 rounded-2xl border border-slate-200 text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 h-20"></textarea>
+            
+            <button onclick="saveReflection()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl text-xs shadow transition">
+              Simpan Refleksi & Selesaikan Aksi
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startActionTimer() {
+      if (actionTimerInterval) return;
+      actionTimerInterval = setInterval(() => {
+        if (timerSeconds <= 0) {
+          clearInterval(actionTimerInterval);
+          showToast('Waktu 10 menit selesai! Silakan isi refleksi Anda.');
+          return;
+        }
+        timerSeconds--;
+        const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+        const secs = (timerSeconds % 60).toString().padStart(2, '0');
+        const el = document.getElementById('timer-display');
+        if (el) el.innerText = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function resetActionTimer() {
+      clearInterval(actionTimerInterval);
+      actionTimerInterval = null;
+      timerSeconds = 600;
+      const el = document.getElementById('timer-display');
+      if (el) el.innerText = '10:00';
+    }
+
+    function selectReflectionMood(btn) {
+      document.querySelectorAll('#reflection-note').forEach(() => {});
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('bg-emerald-100', 'border-emerald-500', 'font-bold'));
+      btn.classList.add('bg-emerald-100', 'border-emerald-500', 'font-bold');
+    }
+
+    function saveReflection() {
+      const note = document.getElementById('reflection-note').value || 'Aktivitas berhasil dilakukan dengan lancar.';
+      state.progress.reflections.unshift({
+        date: 'Hari Ini',
+        action: '10 Menit Mendengarkan Tanpa Distraksi',
+        mood: '😊',
+        note: note
+      });
+      if (!state.progress.completedActions.includes(1)) {
+        state.progress.completedActions.push(1);
+      }
+      saveState();
+      showToast('Refleksi tersimpan! Praktik pengasuhan Anda makin berkembang.');
+      navigateTo('progress');
+    }
+
+    // --- 11. PROGRESS & IMPACT SCREEN ---
+    function renderProgress() {
+      return `
+        <div class="p-5 space-y-5 bg-warmBg min-h-full">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Perkembangan Kapasitas</h2>
+            <p class="text-xs text-slate-500">Merekam konsistensi belajar dan aksi Anda bagi keluarga.</p>
+          </div>
+
+          <!-- Impact Metrics Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Modul Selesai</span>
+              <p class="text-2xl font-extrabold text-emerald-600 mt-1">${state.progress.completedModules.length}</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm text-center">
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Aksi Nyata (Apply)</span>
+              <p class="text-2xl font-extrabold text-emerald-600 mt-1">${state.progress.completedActions.length}</p>
+            </div>
+          </div>
+
+          <!-- Competency Progress Bars -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+            <h4 class="font-bold text-xs text-slate-800">Perkembangan Kompetensi Orang Tua</h4>
+            
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-slate-700">Pengasuhan Responsif</span>
+                <span class="text-emerald-600">80%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full w-[80%]"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-slate-700">Komunikasi Emosional</span>
+                <span class="text-emerald-600">65%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full w-[65%]"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-slate-700">Stimulasi & Bermain</span>
+                <span class="text-emerald-600">40%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full w-[40%]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Growth Milestones (Non-Over-Gamified) -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+            <h4 class="font-bold text-xs text-slate-800">Tahapan Pertumbuhan Anda</h4>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center gap-3 p-2 bg-emerald-50 rounded-xl text-emerald-900 font-medium">
+                <span class="text-base">🌱</span>
+                <span>Mulai Perjalanan Belajar Mandiri</span>
+              </div>
+              <div class="flex items-center gap-3 p-2 bg-emerald-50 rounded-xl text-emerald-900 font-medium">
+                <span class="text-base">🌿</span>
+                <span>Menyelesaikan 1 Modul & Action Card Pertama</span>
+              </div>
+              <div class="flex items-center gap-3 p-2 bg-slate-50 rounded-xl text-slate-400">
+                <span class="text-base">🌳</span>
+                <span>Konsisten Praktik 7 Hari Berturut-turut (Dalam Proses)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 12. CONNECT HUB ---
+    function renderConnect() {
+      return `
+        <div class="p-5 space-y-4 bg-warmBg min-h-full">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Ekosistem Pendamping (CONNECT)</h2>
+            <p class="text-xs text-slate-500">Terhubung dengan pakar, komunitas, dan layanan terdekat.</p>
+          </div>
+
+          <!-- Connect Feature Cards -->
+          <div class="space-y-3">
+            <!-- Tanya Ahli -->
+            <div onclick="navigateTo('expert-chat')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-emerald-400 transition">
+              <div class="flex items-center gap-3">
+                <div class="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+                  <i data-lucide="message-square" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Tanya Konselor / Ahli</h4>
+                  <p class="text-[11px] text-slate-500">Konsultasi awal dengan psikolog & kader keluarga.</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+
+            <!-- Komunitas -->
+            <div onclick="navigateTo('community')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-emerald-400 transition">
+              <div class="flex items-center gap-3">
+                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
+                  <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Komunitas Orang Tua Muda</h4>
+                  <p class="text-[11px] text-slate-500">Ruang berbagi cerita safe & non-judgmental.</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+
+            <!-- Layanan Terdekat -->
+            <div onclick="navigateTo('services')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-emerald-400 transition">
+              <div class="flex items-center gap-3">
+                <div class="p-3 bg-amber-50 text-amber-600 rounded-2xl">
+                  <i data-lucide="map-pin" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Cari Layanan Terdekat</h4>
+                  <p class="text-[11px] text-slate-500">Posyandu, Puskesmas, & layanan pendampingan.</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 13. EXPERT CHAT SIMULATION ---
+    function renderExpertChat() {
+      return `
+        <div class="p-4 bg-white min-h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <button onclick="navigateTo('connect')" class="text-slate-400"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+              <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
+                D
+              </div>
+              <div>
+                <h4 class="font-bold text-xs text-slate-800">Dina, M.Psi • Konselor Keluarga</h4>
+                <p class="text-[10px] text-emerald-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online Pendampingan</p>
+              </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-100 text-[10px] text-amber-800 my-3">
+              <b>Catatan:</b> Konsultasi ini bersifat edukasi & dukungan awal. Untuk penanganan medis/psikologis mendalam, Anda akan dirujuk ke layanan resmi.
+            </div>
+
+            <!-- Chat Message List -->
+            <div class="space-y-3 pt-2 text-xs">
+              ${state.chatMessages.map(msg => `
+                <div class="flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[80%] p-3 rounded-2xl ${msg.sender === 'user' ? 'bg-emerald-600 text-white rounded-br-none' : 'bg-slate-100 text-slate-800 rounded-bl-none'}">
+                    ${msg.text}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Chat Input -->
+          <div class="pt-3 border-t border-slate-100 flex gap-2">
+            <input id="chat-input" type="text" placeholder="Tanyakan seputar pengasuhan..." class="flex-1 px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <button onclick="sendChatMessage()" class="bg-emerald-600 text-white p-2.5 rounded-2xl"><i data-lucide="send" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      if (!input || !input.value.trim()) return;
+
+      const txt = input.value.trim();
+      state.chatMessages.push({ sender: 'user', text: txt });
+      input.value = '';
+      saveState();
+      navigateTo('expert-chat');
+
+      // Auto Reply Simulation
+      setTimeout(() => {
+        state.chatMessages.push({
+          sender: 'expert',
+          text: 'Terima kasih sudah berbagi, Rani. Respons perpisahan saat bekerja sangat wajar pada usia anak 2 tahun. Coba terapkan rutinitas pamit singkat 1 menit tanpa melarikan diri sembunyi-sembunyi.'
+        });
+        saveState();
+        navigateTo('expert-chat');
+      }, 1200);
+    }
+
+    // --- 14. COMMUNITY FORUM ---
+    function renderCommunity() {
+      return `
+        <div class="p-5 space-y-4 bg-warmBg min-h-full">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Komunitas Orang Tua</h2>
+              <p class="text-xs text-slate-500">Diskusi saling menguatkan antar sesama orang tua muda.</p>
+            </div>
+            <button onclick="showToast('Fitur membuat diskusi baru siap digunakan!')" class="bg-emerald-600 text-white p-2 rounded-xl text-xs flex items-center gap-1 font-bold">
+              <i data-lucide="plus" class="w-4 h-4"></i> Diskusi
+            </button>
+          </div>
+
+          <!-- Discussions List -->
+          <div class="space-y-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
+              <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                <span class="font-bold text-slate-700">Ibu Sarah</span> • 2 jam lalu
+              </div>
+              <h4 class="font-bold text-xs text-slate-800">Bagaimana cara membagi waktu antara mengurus rumah dan belajar?</h4>
+              <p class="text-xs text-slate-500">Kadang terasa sangat lelah saat sore hari. Ada saran rutinitas yang fleksibel?</p>
+              <div class="flex gap-4 text-[11px] text-slate-400 font-semibold pt-1">
+                <span>💬 14 Tanggapan</span>
+                <span>❤️ 8 Menguatkan</span>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
+              <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                <span class="font-bold text-slate-700">Ayah Rizky</span> • 5 jam lalu
+              </div>
+              <h4 class="font-bold text-xs text-slate-800">Pengalaman mencoba Action Card 10 Menit Bermain</h4>
+              <p class="text-xs text-slate-500">Ternyata anak jadi lebih tenang saat malam hari kalau didampingi fokus di sore hari.</p>
+              <div class="flex gap-4 text-[11px] text-slate-400 font-semibold pt-1">
+                <span>💬 9 Tanggapan</span>
+                <span>❤️ 15 Menguatkan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 15. NEARBY SERVICES ---
+    function renderServices() {
+      return `
+        <div class="p-5 space-y-4 bg-warmBg min-h-full">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Layanan Terdekat</h2>
+            <p class="text-xs text-slate-500">Integrasi fasilitas kesehatan & pendampingan resmi keluarga.</p>
+          </div>
+
+          <!-- Service Map UI Dummy -->
+          <div class="bg-slate-200 h-32 rounded-2xl flex items-center justify-center text-slate-500 text-xs font-bold relative overflow-hidden border border-slate-300">
+            <div class="absolute inset-0 bg-emerald-500/10 flex items-center justify-center">
+              <span class="bg-white/90 backdrop-blur px-3 py-1.5 rounded-full text-slate-800 text-[11px] shadow">📍 Peta Lokasi Layanan Terdekat</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-1">
+              <div class="flex justify-between items-start">
+                <h4 class="font-bold text-xs text-slate-800">Puskesmas Kembang Jaya</h4>
+                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">1.2 km</span>
+              </div>
+              <p class="text-[11px] text-slate-500">Layanan Ibu & Anak, Konsultasi Gizi, Imunisasi</p>
+              <button onclick="showToast('Membuka rute ke Puskesmas Kembang Jaya')" class="mt-2 text-[11px] text-emerald-600 font-bold">Lihat Jadwal & Rute →</button>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-1">
+              <div class="flex justify-between items-start">
+                <h4 class="font-bold text-xs text-slate-800">Posyandu Melati 04</h4>
+                <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">0.5 km</span>
+              </div>
+              <p class="text-[11px] text-slate-500">Pemantauan Tumbuh Kembang & Pendampingan Kader</p>
+              <button onclick="showToast('Membuka kontak Posyandu Melati 04')" class="mt-2 text-[11px] text-emerald-600 font-bold">Kontak Kader →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 16. USER PROFILE ---
+    function renderProfile() {
+      return `
+        <div class="p-5 space-y-4 bg-warmBg min-h-full">
+          <!-- Profile Card -->
+          <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm text-center space-y-3">
+            <div class="w-16 h-16 rounded-full bg-emerald-600 text-white text-xl font-bold flex items-center justify-center mx-auto shadow-md">
+              ${state.user.name.charAt(0)}
+            </div>
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800">${state.user.name}</h3>
+              <p class="text-xs text-slate-500">Orang Tua Muda • Orang tua dari anak usia ${state.user.childAge}</p>
+            </div>
+            <div class="inline-block bg-emerald-50 text-emerald-800 text-[10px] font-bold px-3 py-1 rounded-full border border-emerald-200">
+              🌱 Growing Parent Level 2
+            </div>
+          </div>
+
+          <!-- Settings List -->
+          <div class="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100 text-xs text-slate-700">
+            <div onclick="navigateTo('personalized')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50">
+              <span>Kurikulum & Pathway Belajar Saya</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <div onclick="navigateTo('progress')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50">
+              <span>Riwayat Refleksi & Aksi Nyata</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <div onclick="showToast('Data tersimpan secara aman di penyimpanan lokal HP.')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50">
+              <span>Privasi & Keamanan Data</span>
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+            </div>
+          </div>
+
+          <button onclick="resetDemoData()" class="w-full bg-rose-50 text-rose-600 font-bold py-3 rounded-2xl text-xs hover:bg-rose-100 transition">
+            Reset Data Demo Ke Awal
+          </button>
+        </div>
+      `;
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem('kembang_state');
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      showToast('Data prototype di-reset ke kondisi awal.');
+      navigateTo('splash');
+    }
+
+    // --- QUICK DEMO FLOW FOR COMPETITION JURY ---
+    function triggerDemoFlow() {
+      showToast('⚡ Memulai Simulasi Alur Demo Juri (Learn → Apply → Connect)');
+      state.assessmentStep = 1;
+      navigateTo('assessment');
+      setTimeout(() => {
+        state.assessmentStep = 4;
+        setAssessmentData('challenge', 'Mengatur waktu', 'done');
+      }, 1000);
+    }
+
+    function openImplementationModal() {
+      document.getElementById('impl-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeImplementationModal() {
+      document.getElementById('impl-modal').classList.add('hidden');
+    }
+
+    // --- INITIALIZATION ---
+    window.onload = () => {
+      navigateTo(state.currentScreen || 'splash');
+    };
+  </script>
+</body>
+</html>
